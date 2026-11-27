@@ -5378,6 +5378,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8678030183297582871}
   - component: {fileID: 3929696577586116090}
+  - component: {fileID: 8678030183297582872}
   m_Layer: 8
   m_Name: GrupoTocha
   m_TagString: Untagged
@@ -6202,6 +6203,46 @@ Transform:
   - {fileID: 2688672559422355950}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8678030183297582872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089293334039282126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e6ebe829b7d101418ab9eaa35b2f204, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gabarito: {fileID: 0}
+  todasAsTochas:
+  - {fileID: 5819687131653977201}
+  - {fileID: 7645516241222127423}
+  - {fileID: 446680298306852925}
+  - {fileID: 2858639696940026176}
+  resetarTudoAoErrar: 0
+  aoCompletarPuzzle:
+    m_PersistentCalls:
+      m_Calls: []
+  aoErrarSequencia:
+    m_PersistentCalls:
+      m_Calls: []
+  aoEnergiaEsgotada:
+    m_PersistentCalls:
+      m_Calls: []
+  aoAcenderSemCooperacao:
+    m_PersistentCalls:
+      m_Calls: []
+  aoPrecisarTrocarPapeis:
+    m_PersistentCalls:
+      m_Calls: []
+  aoIniciarEtapa:
+    m_PersistentCalls:
+      m_Calls: []
+  aoConcluirEtapa:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!4 &8741703055229926560
 Transform:
   m_ObjectHideFlags: 0
