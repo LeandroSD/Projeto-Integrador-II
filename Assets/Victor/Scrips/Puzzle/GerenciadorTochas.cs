@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+/*using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -79,4 +79,4 @@ public class GerenciadorTochas : MonoBehaviour
         Debug.Log("Puzzle das Tochas Resolvido!");
         aoCompletarPuzzle?.Invoke();
     }
-}
+}*/

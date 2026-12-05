@@ -358,3 +358,4 @@ public class GerenciadorTochas : MonoBehaviour
         return true;
     }
 }
+*/
