@@ -1,4 +1,4 @@
-/*using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "NovoGabaritoPuzzle", menuName = "Puzzles")]
@@ -9,4 +9,4 @@ public class DadosDoPuzzleSO : ScriptableObject
     
     [Tooltip("A sequência correta")]
     public List<string> sequenciaCorreta;
-}*/
+}

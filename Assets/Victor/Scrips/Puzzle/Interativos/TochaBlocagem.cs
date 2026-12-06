@@ -1,60 +1,65 @@
-using UnityEngine;
+
 using System;
+using UnityEngine;
 
 public class TochaBlocagem : MonoBehaviour, IInterativo
 {
     [Header("Configuração de Dados")]
-    [Tooltip("Arraste o arquivo AtributosDeObjetoSO desta tocha aqui")]
     public AtributosDeObjetoSO atributos;
 
     [Header("Identificação do Puzzle")]
-    [Tooltip("Coloque a letra correspondente a esta tocha (Ex: A, S, B ou D)")]
-    public string simboloDaTocha; 
+    public string simboloDaTocha;
 
-    private Renderer meuRenderer;
-    
-    // O Gerenciador precisa ler se ela está acesa
-    public bool estaAcesa { get; private set; } 
-    
-    // O Gerenciador "escuta" este evento para saber a hora exata que a tocha ligou
+    [Header("Aparência")]
+    [SerializeField] private Color _corAcesa = Color.red;
+    [SerializeField] private Color _corApagada = Color.white;
+
+    private Renderer _meuRenderer;
+    private bool _interacaoHabilitada = true;
+
+    public bool estaAcesa { get; private set; }
+
     public event Action<TochaBlocagem> AoSerAcesa;
 
-    void Start()
+    private void Awake()
     {
-        meuRenderer = GetComponentInChildren<Renderer>();
+        _meuRenderer = GetComponentInChildren<Renderer>();
+    }
 
-        if (meuRenderer == null)
-        {
-            Debug.LogWarning($"[{name}] Nenhum Renderer encontrado em si mesmo ou nos filhos. A tocha não vai mudar de cor.");
-        }
-        Apagar(); // Garante que comece apagada e na cor original
+    private void Start()
+    {
+        Apagar();
     }
 
     public void Interagir(GameObject quemInteragiu)
     {
-        if (!estaAcesa)
-        {
-            estaAcesa = true;
-            
-            if (meuRenderer != null)
-            {
-                // Muda a cor base para vermelho para simular o fogo aceso
-                meuRenderer.material.color = Color.red;
-            }
+        if (!_interacaoHabilitada || estaAcesa)
+            return;
 
-            Debug.Log("Tocha acesa: " + simboloDaTocha);
-            
-            // Avisa o GerenciadorTochas que esta tocha acabou de ser ativada
-            AoSerAcesa?.Invoke(this); 
-        }
+        estaAcesa = true;
+        AtualizarAparencia(_corAcesa);
+
+        Debug.Log($"Tocha acesa: {simboloDaTocha}");
+
+        AoSerAcesa?.Invoke(this);
     }
 
     public void Apagar()
     {
         estaAcesa = false;
-        if (meuRenderer != null)
-        {
-            meuRenderer.material.color = Color.white; // Volta para a cor padrão
-        }
+        AtualizarAparencia(_corApagada);
+    }
+
+    public void DefinirInteracaoHabilitada(bool habilitada)
+    {
+        _interacaoHabilitada = habilitada;
+    }
+
+    private void AtualizarAparencia(Color cor)
+    {
+        if (_meuRenderer == null)
+            return;
+
+        _meuRenderer.material.color = cor;
     }
 }

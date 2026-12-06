@@ -1,4 +1,6 @@
-/*using System.Collections.Generic;
+
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -6,77 +8,156 @@ public class GerenciadorTochas : MonoBehaviour
 {
     [Header("Configuração do Puzzle")]
     public DadosDoPuzzleSO gabarito;
-    
+
     [Header("Referências")]
-    public List<TochaBlocagem> todasAsTochas; 
-    
+    public List<TochaBlocagem> todasAsTochas;
+
     [Header("Eventos")]
     public UnityEvent aoCompletarPuzzle;
     public UnityEvent aoErrarSequencia;
 
-    private int indiceAtual = 0;
+    private int _indiceAtual;
+    private bool _puzzleResolvido;
 
     private void OnEnable()
     {
-        // Inscreve o gerenciador no evento de cada tocha
+        if (todasAsTochas == null)
+            return;
+
         foreach (TochaBlocagem tocha in todasAsTochas)
         {
+            if (tocha == null)
+                continue;
+
             tocha.AoSerAcesa += ValidarTochaAcesa;
+        }
+    }
+
+    private void Start()
+    {
+        if (ValidarConfiguracao())
+        {
+            ReiniciarPuzzle();
         }
     }
 
     private void OnDisable()
     {
+        if (todasAsTochas == null)
+            return;
+
         foreach (TochaBlocagem tocha in todasAsTochas)
         {
+            if (tocha == null)
+                continue;
+
             tocha.AoSerAcesa -= ValidarTochaAcesa;
         }
     }
 
-    private void ValidarTochaAcesa(TochaBlocagem tochaAcesa)
+    private bool ValidarConfiguracao()
     {
-        // Proteção: verifica se o gabarito foi atribuído no Inspector
         if (gabarito == null)
         {
-            Debug.LogError("O ScriptableObject de Gabarito não foi colocado no Inspector!");
-            return;
+            Debug.LogError("Gabarito do puzzle não configurado!");
+            return false;
         }
 
-        // Verifica se o símbolo da tocha acesa bate com o próximo símbolo esperado no gabarito
-        if (tochaAcesa.simboloDaTocha.ToUpper() == gabarito.sequenciaCorreta[indiceAtual].ToUpper())
+        if (gabarito.sequenciaCorreta == null ||
+            gabarito.sequenciaCorreta.Count != 5)
         {
-            indiceAtual++; // Acertou, avança para o próximo
-            Debug.Log($"Correto! Faltam {gabarito.sequenciaCorreta.Count - indiceAtual}");
+            Debug.LogError("O gabarito precisa ter exatamente 5 símbolos.");
+            return false;
+        }
 
-            // Verifica se chegou ao fim da sequência
-            if (indiceAtual >= gabarito.sequenciaCorreta.Count)
+        if (todasAsTochas == null || todasAsTochas.Count != 5)
+        {
+            Debug.LogError("O puzzle precisa ter exatamente 5 tochas.");
+            return false;
+        }
+
+        foreach (TochaBlocagem tocha in todasAsTochas)
+        {
+            if (tocha == null)
+            {
+                Debug.LogError("Existe uma referência de tocha vazia.");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void ValidarTochaAcesa(TochaBlocagem tochaAcesa)
+    {
+        if (_puzzleResolvido || gabarito == null)
+            return;
+
+        if (_indiceAtual >= gabarito.sequenciaCorreta.Count)
+            return;
+
+        string esperado =
+            gabarito.sequenciaCorreta[_indiceAtual]?.Trim();
+
+        string recebido = tochaAcesa.simboloDaTocha?.Trim();
+
+        if (string.Equals(
+            esperado,
+            recebido,
+            StringComparison.OrdinalIgnoreCase))
+        {
+            _indiceAtual++;
+
+            Debug.Log(
+                $"Sequência correta! Faltam {5 - _indiceAtual} tochas."
+            );
+
+            if (_indiceAtual >= gabarito.sequenciaCorreta.Count)
             {
                 PuzzleResolvido();
             }
         }
         else
         {
-            // Errou a sequência (o else agora engloba a primeira verificação)
-            ResetarPuzzle();
+            Debug.Log("Sequência incorreta!");
+            ReiniciarPuzzle();
+
+            aoErrarSequencia?.Invoke();
         }
     }
 
-    private void ResetarPuzzle()
+    private void ReiniciarPuzzle()
     {
-        Debug.Log("Sequência Incorreta! Resetando...");
-        indiceAtual = 0;
-        
+        _indiceAtual = 0;
+        _puzzleResolvido = false;
+
         foreach (TochaBlocagem tocha in todasAsTochas)
         {
+            if (tocha == null)
+                continue;
+
             tocha.Apagar();
+            tocha.DefinirInteracaoHabilitada(true);
         }
-        
-        aoErrarSequencia?.Invoke(); // Pode tocar um som de falha ou apagar o fogo bruscamente
+
+        Debug.Log("Puzzle reiniciado.");
     }
 
     private void PuzzleResolvido()
     {
-        Debug.Log("Puzzle das Tochas Resolvido!");
+        if (_puzzleResolvido)
+            return;
+
+        _puzzleResolvido = true;
+
+        foreach (TochaBlocagem tocha in todasAsTochas)
+        {
+            if (tocha != null)
+                tocha.DefinirInteracaoHabilitada(false);
+        }
+
+        Debug.Log("Puzzle das cinco tochas resolvido!");
+
         aoCompletarPuzzle?.Invoke();
     }
-}*/
+}

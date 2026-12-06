@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Sol
   layers:
   - Default
   - TransparentFX
@@ -11,14 +12,14 @@ TagManager:
   - 
   - Water
   - UI
-  - Player1
-  - Player2
+  - 
+  - Inimigo
   - Interativo
   - Empurravel
   - Fundo
   - Fundo1
   - Fundo2
-  - 
+  - Obstaculo
   - 
   - 
   - 
