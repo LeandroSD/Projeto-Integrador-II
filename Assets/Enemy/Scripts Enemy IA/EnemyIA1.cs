@@ -1,26 +1,45 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEditor.Callbacks;
+using System;
 
+[RequireComponent(typeof(Rigidbody))]
 public class EnemyIA1 : MonoBehaviour
 {
-    public float speed;
-    public float circleRadius;
-    private Rigidbody2D EnemyRB;
-    public GameObject groundCheck;
-    public LayerMask groundLayer;
-    public bool facingRight;
-    public bool isGrounded;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        EnemyRB = GetComponent<Rigidbody2D>();
-    }
+    public float speed = 2f;
+    public float patrolDistance = 4f;
+    public float waitTime = 0.5f;
 
-    // Update is called once per frame
-    void Update()
+    Rigidbody rb;
+    Vector3 startPos, axis;
+    float startX, waitTimer;
+    int dir = 1;
+
+    void Awake()
     {
-        EnemyRB.linearVelocity = Vector2.right * speed * Time.deltaTime;
-        isGrounded = Physics2D.OverlapCircle(groundCheck.transform.position,circleRadius, groundLayer);
+        rb = GetComponent<Rigidbody>();
+        rb.isKinematic = true;
+    }
+    void Start() => startX = transform.position.z;
+
+    void FixedUpdate()
+    {
+        if (waitTimer > 0f)
+        {
+            waitTimer -= Time.fixedDeltaTime;
+            return;
+        }
+    Vector3 pos = rb.position;
+    pos.z += dir * speed * Time.fixedDeltaTime;
+
+    if(Math.Abs(pos.z - startX) >= patrolDistance);
+    {
+        pos.z = startX + dir * patrolDistance;
+        dir *= -1;
+        waitTimer = waitTime;
+    }
+    rb.MovePosition(pos);
     }
 }
+
