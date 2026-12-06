@@ -6,6 +6,7 @@ public class VisionAgent1 : MonoBehaviour
 {
  [SerializeField] float visionRange = 1f;
  [SerializeField] float visionAngle = 45f;
+ [SerializeField] float scanSpeed = 60f;
  [SerializeField] Transform target;
  [SerializeField] Transform lineOfSightPivot;
 
@@ -15,6 +16,11 @@ public Action OnDetected;
 public Action OnLoseDetection;
  private void Update()
  {
+    if (lineOfSightPivot == null) { return; }
+
+    // Gira apenas o pivô da visão; o objeto do inimigo permanece parado.
+    lineOfSightPivot.Rotate(Vector3.up, scanSpeed * Time.deltaTime, Space.Self);
+
     if(target == null) {Debug.LogWarning("No target assigned"); return;}
 
     bool b = CheckRange();
@@ -38,12 +44,14 @@ public Action OnLoseDetection;
  {
     VisionPoints visionPoints = target.GetComponent<VisionPoints>();
 
-    Vector3 direction = (visionPoints.centerOfMass.position - lineOfSightPivot.position).normalized;
+    if (visionPoints == null || visionPoints.centerOfMass == null) return false;
+
+    Vector3 direction = lineOfSightPivot.forward;
     Ray ray = new Ray(lineOfSightPivot.position, direction);
 
     RaycastHit hit;
-    if(Physics.Raycast(ray, out hit)){
-        if (hit.transform == target)
+    if(Physics.Raycast(ray, out hit, visionRange)){
+        if (hit.transform == target || hit.transform.IsChildOf(target))
         {
             return true;
            
@@ -81,22 +89,23 @@ public Action OnLoseDetection;
 
  bool CheckAngle()
     {
-        Vector3 targetDirection = target.position - transform.position;
-        float angle = Vector3.Angle(targetDirection, transform.forward);
+        Vector3 targetDirection = target.position - lineOfSightPivot.position;
+        float angle = Vector3.Angle(targetDirection, lineOfSightPivot.forward);
 
         return angle < visionAngle;
     }
 private void OnDrawGizmosSelected()
 {
-    Gizmos.DrawWireSphere(transform.position, visionRange);
+    Transform pivot = lineOfSightPivot != null ? lineOfSightPivot : transform;
+    Gizmos.DrawWireSphere(pivot.position, visionRange);
 
     Quaternion rotation = Quaternion.AngleAxis(visionAngle, Vector3.up);
-    Vector3 endPoint = transform.position + (rotation * transform.forward * visionRange);
-    Gizmos.DrawLine(transform.position, endPoint);
+    Vector3 endPoint = pivot.position + (rotation * pivot.forward * visionRange);
+    Gizmos.DrawLine(pivot.position, endPoint);
 
     rotation = Quaternion.AngleAxis(-visionAngle, Vector3.up);
-    endPoint = transform.position + (rotation * transform.forward * visionRange);
-    Gizmos.DrawLine(transform.position, endPoint);
+    endPoint = pivot.position + (rotation * pivot.forward * visionRange);
+    Gizmos.DrawLine(pivot.position, endPoint);
 }
 }
 
