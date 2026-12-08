@@ -7,6 +7,9 @@ public class VisionAgent1 : MonoBehaviour
  [SerializeField] float visionRange = 1f;
  [SerializeField] float visionAngle = 45f;
  [SerializeField] float scanSpeed = 60f;
+ [SerializeField] float rotationLimit = 60f;
+ float totalRotation = 0f;
+ int rotationDirection = 1;
  [SerializeField] Transform target;
  [SerializeField] Transform lineOfSightPivot;
 
@@ -19,9 +22,23 @@ public Action OnLoseDetection;
     if (lineOfSightPivot == null) { return; }
 
     // Gira apenas o pivô da visão; o objeto do inimigo permanece parado.
-    lineOfSightPivot.Rotate(Vector3.up, scanSpeed * Time.deltaTime, Space.Self);
+    float previousRotation = totalRotation;
+    totalRotation += rotationDirection * scanSpeed * Time.deltaTime;
 
-    if(target == null) {Debug.LogWarning("No target assigned"); return;}
+    if (totalRotation >= rotationLimit)
+    {
+        totalRotation = rotationLimit;
+        rotationDirection = -1;
+    }
+    else if (totalRotation <= -rotationLimit)
+    {
+        totalRotation = -rotationLimit;
+        rotationDirection = 1;
+    }
+
+    lineOfSightPivot.Rotate(Vector3.up, totalRotation - previousRotation, Space.Self);
+
+    if(target == null) { return;}
 
     bool b = CheckRange();
 
@@ -108,4 +125,6 @@ private void OnDrawGizmosSelected()
     Gizmos.DrawLine(pivot.position, endPoint);
 }
 }
+
+
 
