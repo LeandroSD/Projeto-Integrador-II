@@ -33,7 +33,7 @@ public class EnemyIA1 : MonoBehaviour
     Vector3 pos = rb.position;
     pos.z += dir * speed * Time.fixedDeltaTime;
 
-    if(Math.Abs(pos.z - startX) >= patrolDistance);
+    if (Math.Abs(pos.z - startX) >= patrolDistance)
     {
         pos.z = startX + dir * patrolDistance;
         dir *= -1;
@@ -42,4 +42,5 @@ public class EnemyIA1 : MonoBehaviour
     rb.MovePosition(pos);
     }
 }
+
 
