@@ -1,16 +1,28 @@
 using UnityEngine;
 
-public class StraightChaseZoneTrigger : MonoBehaviour
+[RequireComponent(typeof(Collider))]
+public sealed class StraightChaseZoneTrigger : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private StraightChaseEnemy _enemy;
+    [SerializeField] private bool _triggerOnce = true;
+
+    private bool _triggered;
+
+    private void Reset()
     {
-        
+        GetComponent<Collider>().isTrigger = true;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter(Collider other)
     {
-        
+        if (_triggerOnce && _triggered) return;
+
+        PlayerController player = other.GetComponentInParent<PlayerController>();
+        if (player == null) return;
+
+        _triggered = true;
+
+        if (_enemy != null)
+            _enemy.ActivateChase();
     }
 }
