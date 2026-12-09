@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class ObstaclePullPushMain : MonoBehaviour
@@ -5,13 +6,15 @@ public class ObstaclePullPushMain : MonoBehaviour
     [SerializeField] private float interactRange = 1f; // range de interação com o objeto
     [SerializeField] private float pushForce; // força que empurra a caixa
     [SerializeField] private LayerMask pushableLayer; // layer que os objetos podem ser puxados
-    [SerializeField] private Transform grabPoint; // ponto transform em que o objeto vai grudar
+    // [SerializeField] private Transform grabPoint; // ponto transform em que o objeto vai grudar
 
     private ConfigurableJoint activeJoint;
     private Rigidbody targetRigidbody;
 
     // variáveis para animação
     public bool isGrabbing = false;
+
+    public Transform boxTransform;
 
     void Update()
     {
@@ -34,9 +37,12 @@ public class ObstaclePullPushMain : MonoBehaviour
         if (Physics.Raycast(transform.position, transform.forward, out hit, interactRange, pushableLayer))
         {
             targetRigidbody = hit.collider.GetComponent<Rigidbody>(); // pega o rigidbody do objeto detectado
+            boxTransform = hit.collider.GetComponent<Transform>(); // pega o transform do objeto detectado
             if (targetRigidbody != null)
             {
                 isGrabbing = true;
+
+                //boxTransform = targetRigidbody.gameObject.transform;
 
                 activeJoint = gameObject.AddComponent<ConfigurableJoint>();
                 activeJoint.connectedBody = targetRigidbody;
@@ -44,6 +50,20 @@ public class ObstaclePullPushMain : MonoBehaviour
                 activeJoint.xMotion = ConfigurableJointMotion.Locked; // trava movimento do objeto
                 activeJoint.yMotion = ConfigurableJointMotion.Locked;
                 activeJoint.zMotion = ConfigurableJointMotion.Locked;
+
+                float spring = 10f * targetRigidbody.mass; 
+                float damper = 20f * targetRigidbody.mass;  
+
+                JointDrive positionDrive = new JointDrive
+                {
+                    positionSpring = spring,
+                    positionDamper = damper,
+                    maximumForce = Mathf.Infinity
+                };
+
+                activeJoint.xDrive = positionDrive;
+                activeJoint.yDrive = positionDrive;
+                activeJoint.zDrive = positionDrive;
 
                 activeJoint.angularXMotion = ConfigurableJointMotion.Free; // trava rotação do objeto
                 activeJoint.angularYMotion = ConfigurableJointMotion.Free;
