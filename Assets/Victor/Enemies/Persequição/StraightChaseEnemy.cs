@@ -105,7 +105,7 @@ public sealed class StraightChaseEnemy : MonoBehaviour
             float distance = Vector3.Distance(transform.position, player.transform.position);
             if (distance <= _hitRadius)
             {
-                Destroy(player.gameObject);
+                player.Die();
 
                 if (_stopAfterDestroyingPlayer)
                 {

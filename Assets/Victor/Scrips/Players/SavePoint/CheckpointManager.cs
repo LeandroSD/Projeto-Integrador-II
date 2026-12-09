@@ -34,8 +34,6 @@ public sealed class CheckpointManager : MonoBehaviour
     {
         if (checkpointTransform == null) return;
 
-        // Se já existia um checkpoint anterior e o player chegou a este próximo,
-        // a área/seção anterior é considerada resolvida.
         if (_currentCheckpointTrigger != null && _currentCheckpointTrigger != trigger)
         {
             _currentSectionSolved = true;
@@ -43,8 +41,6 @@ public sealed class CheckpointManager : MonoBehaviour
 
         _currentCheckpointTrigger = trigger;
         _currentCheckpointPoint = checkpointTransform;
-
-        // Ao entrar na nova seção, ela começa como ainda não resolvida.
         _currentSectionSolved = false;
     }
 
@@ -53,16 +49,12 @@ public sealed class CheckpointManager : MonoBehaviour
         if (_isRespawning) return;
         _isRespawning = true;
 
-        // Se a área atual ainda não foi resolvida (não chegou ao próximo save point),
-        // reseta o puzzle e os elementos resetáveis da seção.
         if (!_currentSectionSolved)
         {
             ResetPuzzleAndMap();
         }
 
-        // Reseta para AMBOS os players mesmo que apenas um tenha morrido.
         RespawnAllPlayers();
-
         _isRespawning = false;
     }
 
@@ -112,8 +104,11 @@ public sealed class CheckpointManager : MonoBehaviour
             if (cc != null) cc.enabled = false;
 
             player.transform.SetPositionAndRotation(targetPos, targetRot);
+            player.ResetVerticalVelocity();
 
             if (cc != null) cc.enabled = true;
         }
+
+        Physics.SyncTransforms();
     }
 }
