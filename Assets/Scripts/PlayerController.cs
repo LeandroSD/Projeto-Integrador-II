@@ -31,6 +31,10 @@ public class PlayerController : MonoBehaviour
     private Vector3 _standingCenter;
     public bool isCrouching;
 
+    [Header("Morte")]
+    [SerializeField] private CheckpointManager _checkpointManager;
+    private bool _isHandlingDeath;
+
     private void Awake()
     {
         _characterController = GetComponent<CharacterController>();
@@ -154,7 +158,7 @@ public class PlayerController : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, angle, 0f);
     }
 
-    //Define um multiplicador externo de velocidade, por exemplo lama.
+    //Define um multiplicador externo de velocidade, por exemplo lama/teia.
     public void SetExternalSpeedMultiplier(float multiplier)
     {
         _externalSpeedMultiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
@@ -164,5 +168,21 @@ public class PlayerController : MonoBehaviour
     {
         _velocity = 0f;
         _direction.y = 0f;
+    }
+
+    public void Die()
+    {
+        if (_isHandlingDeath) return;
+        _isHandlingDeath = true;
+
+        if (_checkpointManager == null)
+            _checkpointManager = FindFirstObjectByType<CheckpointManager>();
+
+        if (_checkpointManager != null)
+            _checkpointManager.OnPlayerDied(this);
+        else
+            Debug.LogWarning("PlayerController: CheckpointManager não encontrado.", this);
+
+        _isHandlingDeath = false;
     }
 }
