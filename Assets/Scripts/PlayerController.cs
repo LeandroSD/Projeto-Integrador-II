@@ -124,16 +124,16 @@ public class PlayerController : MonoBehaviour
 
     private void ChecarLimites()
     {
-        if (transform.position.x > limiteFundo)
+        if (transform.position.z > limiteFundo)
         {
             Debug.Log("Passou");
             transform.position = new Vector3(
-                limiteFundo, transform.position.y, transform.position.z);
+                transform.position.x, transform.position.y, limiteFundo);
         }
-        else if (transform.position.x < limiteBorda)
+        else if (transform.position.z < limiteBorda)
         {
             transform.position = new Vector3(
-                limiteBorda, transform.position.y, transform.position.z);
+                transform.position.x, transform.position.y, limiteBorda);
         }
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,20 +8,28 @@ public class AnimationsMain : MonoBehaviour
 {
     [SerializeField] private Animator _animator;
     private Vector2 _input;
-    [SerializeField] private float interactRange = 0.3f;
+    [SerializeField] private float interactRange = 0.22f;
     [SerializeField] private LayerMask pushableLayer;
 
     private ObstaclePullPushMain _ObstaclePullPushMain;
     private PlayerController _PlayerController;
     private CharacterController _characterController;
 
+
+    // [SerializeField] private Transform playerTransform;
+    private float distanciaAnterior;
+
     void Start()
     {
         _ObstaclePullPushMain = GetComponent<ObstaclePullPushMain>();
         _characterController = GetComponent<CharacterController>(); 
+
+        distanciaAnterior = Vector3.Distance(transform.position, _ObstaclePullPushMain.boxTransform.position);
     }
     void Update()
     {
+        //float distanciaAtual = Vector3.Distance(playerTransform.position, _ObstaclePullPushMain.boxTransform.position);
+
         PullPush();
 
         if (Input.GetKeyUp(KeyCode.E))
@@ -32,6 +41,8 @@ public class AnimationsMain : MonoBehaviour
         {
             _animator.SetBool("isWalking", false);
         }
+
+        //distanciaAnterior = distanciaAtual;
     }
 
     void LateUpdate()
@@ -79,25 +90,36 @@ public class AnimationsMain : MonoBehaviour
 
     public void PullPush()
     {
-        bool _touchingObject = Physics.CheckSphere(transform.position, interactRange, pushableLayer);
+        bool _touchingObject = Physics.Raycast(transform.position, transform.forward, interactRange, pushableLayer);
+        
+        float distanciaAtual = Vector3.Distance(transform.position, _ObstaclePullPushMain.boxTransform.position);
+        float distanciaAtualRound = Mathf.Round(distanciaAtual * 1000f);
 
         if(_ObstaclePullPushMain.isGrabbing)
         {
-            if(_touchingObject)
+            //StartCoroutine(redefinir());
+            
+            if(distanciaAnterior - distanciaAtualRound <= 10) // aproximando
             {
                 _animator.SetBool("isPushing", true);
                 _animator.SetBool("isPulling", false);
+
+                Debug.Log("distancia anterior" + distanciaAnterior);
+                Debug.Log("distancia atual" + distanciaAtualRound);
             }
-            if(!_touchingObject)
+            else if(distanciaAnterior - distanciaAtualRound >= 20) // afastando
             {
                 _animator.SetBool("isPulling", true);
                 _animator.SetBool("isPushing", false);
+
+                Debug.Log("distancia anterior" + distanciaAnterior);
+                Debug.Log("distancia atual" + distanciaAtualRound);
             }
         }
-        // else
-        // {
-        //     _animator.SetBool("isPushing", false);
-        //     _animator.SetBool("isPulling", false);
-        // }
+
+        if (Time.frameCount % 10 == 0)
+        {
+            distanciaAnterior = distanciaAtualRound;
+        }
     }
 }
