@@ -538,7 +538,7 @@ NavMeshAgent:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4842844372732154943}
-  m_Enabled: 1
+  m_Enabled: 0
   m_AgentTypeID: 0
   m_Radius: 10.58
   m_Speed: 9
@@ -567,8 +567,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _spawnDelay: 2.5
   _visualRoot: {fileID: 208843496762568842}
+  _moveSpeed: 8
+  _turnSpeed: 720
+  _lockVerticalMovement: 1
   _captureDistance: 1.35
-  _targetRefreshInterval: 0.2
   _pointBeyondCave: {fileID: 0}
   _stopDistanceBeyondCave: 1.2
   _sequenceManager: {fileID: 0}
